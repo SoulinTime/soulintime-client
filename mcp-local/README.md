@@ -1,6 +1,6 @@
 # SoulInTime local MCP adapter (0.1.0)
 
-Standalone source, tested locally with official `mcp==2.3.0` on Python 3.13. Python 3.11+ recommended. No hosted MCP endpoint, public package listing, or published download is claimed. No GitHub account/repository or hosting required to run locally.
+Local stdio adapter, tested with official `mcp==2.3.0` on Python 3.13 (Python 3.11+ recommended). This package does not host a remote MCP endpoint. The separate hosted Streamable HTTP endpoint is documented in the root README, but its live availability is not verified by this repository's offline CI. This local package is a preview and is not yet published to PyPI. No GitHub account/repository or hosting required to run locally.
 
 Calling `stamp` creates a receipt. `verify` and `first_at` do not. Test with the sealed hash below; do not call `stamp` to evaluate.
 
