@@ -50,7 +50,7 @@ jobs:
       - name: Install pinned MCP adapter dependencies
         run: python3 -m pip install -r mcp-local/requirements.lock.txt
       - name: Install MCP CLI package without dependency changes
-        run: python3 -m pip install --no-deps -e mcp-local
+        run: python3 -m pip install --no-deps mcp-local
       - name: Verify installed MCP CLI entry point
         run: python3 -c "import server; assert callable(server.main)"
       - name: Test bounded HTTP behavior with mocked transport
