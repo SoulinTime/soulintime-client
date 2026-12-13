@@ -13,7 +13,7 @@ license = "MIT"
 authors = [{ name = "SoulInTime" }]
 
 [project.scripts]
-soulintime-mcp = "server:main"
+soulintime-mcp = "soulintime_mcp.server:main"
 
 [tool.setuptools]
-py-modules = ["server"]
+packages = ["soulintime_mcp"]
