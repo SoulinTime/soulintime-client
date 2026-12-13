@@ -32,6 +32,10 @@ Built for AI platforms that need a receipt their user can keep. One page: https:
 
 Above 1 receipt per hour: hash your items into a Merkle tree on your side and create one receipt for the root (keep each item path). There is no batch endpoint. Verify is free forever. Create is free for light use and paid at volume.
 
+## Local MCP adapter
+
+For a local stdio connection to Claude Desktop or another MCP host, see [mcp-local](mcp-local/README.md). The package preview can be installed from the repository branch and exposes `stamp` (explicit write), `verify` and `first_at` tools. It makes no network request at startup or during tool listing. The separate hosted Streamable HTTP endpoint is documented in the Agent Card; live availability must be checked independently.
+
 ## Signed statement (request this)
 
 A statement is a signed JSON object: these exact bytes were confirmed at Bitcoin block N. Cite only a confirmed statement. Pending is not a statement.
