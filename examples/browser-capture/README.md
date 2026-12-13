@@ -69,9 +69,9 @@ python3 verify_capture.py soulintime-capture-manifest.json capture.jpg \
 Use the actual media filename (for video, for example, `capture.webm`). The script:
 1. Hashes the retained media and compares it with `manifest.media.sha256`.
 2. Hashes the exact manifest bytes and passes that digest to the existing `verifier/verify_statement.py`.
-3. Checks the signed statement, published signing key, statement hash, OpenTimestamps digest, and proof commitment using the existing verifier.
+3. Checks the signed statement, published signing key, statement hash, and that the downloaded OTS file matches the digest committed by the signed statement.
 
-The existing verifier prints the `ots verify` command for checking the Bitcoin inclusion proof. This is an integrity and timestamp verification, not proof of the truth of the manifest's capture claims.
+The existing verifier prints the `ots verify` command. Run that command with the downloaded proof to check Bitcoin inclusion. The Python wrapper checks the proof-file commitment but does not itself execute `ots verify`. These checks establish integrity and timestamp inclusion, not the truth of the manifest's capture claims.
 
 Keep the manifest byte-for-byte unchanged. Reformatting JSON, changing whitespace, or editing a field changes the manifest hash. If you need to correct metadata, create a new version and timestamp it as a new event; do not overwrite the earlier evidence.
 
