@@ -5,23 +5,39 @@ Standalone source, tested locally with official `mcp==2.3.0` on Python 3.13. Pyt
 Calling `stamp` creates a receipt. `verify` and `first_at` do not. Test with the sealed hash below; do not call `stamp` to evaluate.
 
 ## Install and launch
-Unzip into a directory you control. Create a virtual environment and install the pinned SDK:
 
+The local adapter is packaged as a CLI preview. It is not yet published to PyPI. From a checkout of the repository:
+
+```sh
+python3 -m pip install ./mcp-local
+soulintime-mcp
 ```
+
+To install the current review branch directly before a tagged release:
+
+```sh
+python3 -m pip install "git+https://github.com/SoulinTime/soulintime-client.git@hardening/offline-verifier-ci#subdirectory=mcp-local"
+```
+
+The stdio process waits silently for MCP messages. It performs no network I/O at startup or during tool listing. Only an explicit `stamp`, `verify` or `first_at` call makes the documented upstream request.
+
+Example host configuration:
+
+```json
+{"mcpServers":{"soulintime":{"command":"soulintime-mcp"}}}
+```
+
+If a host uses a managed Python environment, install into that environment and point its command to the installed `soulintime-mcp` executable. No shell activation is needed. Windows users can use the installed `soulintime-mcp.exe` command.
+
+For source development, the existing virtual-environment flow remains available:
+
+```sh
 python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m pip install -r requirements.lock.txt
 .venv/bin/python server.py
 ```
 
-The last command speaks MCP over stdin/stdout; waiting silently is normal. Windows: use `.venv\Scripts\python.exe`. `requirements.lock.txt` records all versions from the tested environment (platform-specific dependencies may differ). No key/account is required. Internet is needed for dependency installation and explicit tool requests.
-
-Example host configuration (replace paths with your absolute extracted paths):
-
-```json
-{"mcpServers":{"soulintime":{"command":"/absolute/path/soulintime-mcp/.venv/bin/python","args":["/absolute/path/soulintime-mcp/server.py"]}}}
-```
-
-No shell activation needed. Configuration field names vary by host; this is the common mcpServers format.
+`requirements.lock.txt` records the tested transitive dependency versions. No API key or account is required. Internet is needed for dependency installation and explicit tool requests.
 
 ## Test without creating
 Invoke `verify` with:
