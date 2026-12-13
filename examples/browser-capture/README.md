@@ -76,3 +76,13 @@ The existing verifier prints the `ots verify` command for checking the Bitcoin i
 Keep the manifest byte-for-byte unchanged. Reformatting JSON, changing whitespace, or editing a field changes the manifest hash. If you need to correct metadata, create a new version and timestamp it as a new event; do not overwrite the earlier evidence.
 
 The API's initial create response is not the signed statement. Follow the returned receipt/status, then retrieve the statement and proof only when the API reports the hash as anchored. Respect the existing API's duplicate and rate-limit behavior.
+
+### Run local package-integrity tests
+
+No third-party Python packages are required:
+
+```sh
+python3 -m unittest -v test_verify_capture.py
+```
+
+These tests cover valid media, changed media, changed size, unsupported manifest schema, malformed hashes, and the fact that even a whitespace change changes the exact manifest digest. They do not replace the end-to-end test using a real signed statement and confirmed OTS proof.
