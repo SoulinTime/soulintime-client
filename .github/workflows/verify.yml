@@ -45,6 +45,8 @@ jobs:
           node-version: "24"
       - name: Run Python and Node offline statement vectors
         run: python3 verifier/test_vectors.py
+      - name: Check repository Agent Card copies
+        run: python3 tools/check_repo_card_sync.py
       - name: Install pinned MCP adapter dependencies
         run: python3 -m pip install -r mcp-local/requirements.lock.txt
       - name: Test bounded HTTP behavior with mocked transport
