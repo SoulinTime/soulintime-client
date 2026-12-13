@@ -10,12 +10,17 @@ and the .ots commits to statement.sha256. Then it prints the OpenTimestamps comm
 Exit 0 only when every check that ran passed. Pure-Python Ed25519 (RFC 8032) is used; if PyNaCl or
 cryptography is installed it is used instead (faster, same answer).
 """
-import argparse, base64, hashlib, json, sys
+import argparse, base64, hashlib, json, re, sys
+from datetime import datetime
 
 PUBLISHED_KEYS = {  # kid -> raw Ed25519 public key, base64url. Also at https://soulintime.com/protocol#statements and keys/ in the repo.
     "0a64aa45b8ce17a7": "GrcQ1ZzlNQAtU8GyezaWCmyFjzjP2NEknvkAd5CQXxc",
 }
 BASE = ["v", "sha256", "status", "block_height", "block_hash", "ots_sha256", "issued_at", "issuer", "kid", "sig"]
+HEX_RE = re.compile(r"[0-9a-f]{64}")
+KID_RE = re.compile(r"[0-9a-f]{16}")
+SIG_RE = re.compile(r"[A-Za-z0-9_-]{86}")
+ISSUED_AT_RE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z")
 
 def b64u(s): return base64.urlsafe_b64decode(s + "=" * (-len(s) % 4))
 
@@ -86,15 +91,22 @@ def ed25519_verify(pub, msg, sig):
 
 def shape_ok(st):
     if not isinstance(st, dict): return "not an object"
-    want = BASE + (["reason"] if st.get("status") == "refused" else ["priority"] if st.get("priority") is True else [])
+    status = st.get("status")
+    want = BASE + (["reason"] if status == "refused" else ["priority"] if st.get("priority") is True else [])
     if sorted(st) != sorted(want): return "fields are %s, expected %s" % (sorted(st), sorted(want))
     if st["v"] != "sit-statement/0.1": return "unknown version"
-    hexok = lambda s: isinstance(s, str) and len(s) == 64 and all(c in "0123456789abcdef" for c in s)
+    hexok = lambda value: isinstance(value, str) and HEX_RE.fullmatch(value) is not None
     if not hexok(st["sha256"]) or not hexok(st["block_hash"]): return "sha256/block_hash must be 64 lowercase hex"
-    if not isinstance(st["block_height"], int) or isinstance(st["block_height"], bool) or st["block_height"] <= 0: return "bad block_height"
-    if st["status"] == "confirmed" and not hexok(st["ots_sha256"]): return "confirmed needs ots_sha256"
-    if st["status"] == "refused" and (st["ots_sha256"] is not None or st.get("reason") not in ("not_found", "not_confirmed")): return "bad refusal"
-    if st["status"] not in ("confirmed", "refused"): return "status must be confirmed or refused (pending is never a statement)"
+    if not isinstance(st["block_height"], int) or isinstance(st["block_height"], bool) or not 0 < st["block_height"] < 2**53: return "bad block_height"
+    if status == "confirmed" and not hexok(st["ots_sha256"]): return "confirmed needs ots_sha256"
+    if status == "refused" and (st["ots_sha256"] is not None or st.get("reason") not in ("not_found", "not_confirmed")): return "bad refusal"
+    if status not in ("confirmed", "refused"): return "status must be confirmed or refused (pending is never a statement)"
+    if not isinstance(st["issued_at"], str) or not ISSUED_AT_RE.fullmatch(st["issued_at"]): return "issued_at must be YYYY-MM-DDTHH:MM:SSZ"
+    try: datetime.strptime(st["issued_at"], "%Y-%m-%dT%H:%M:%SZ")
+    except ValueError: return "issued_at is not a valid UTC date/time"
+    if not isinstance(st["issuer"], str) or not st["issuer"].strip(): return "issuer must be a non-empty string"
+    if not isinstance(st["kid"], str) or not KID_RE.fullmatch(st["kid"]): return "kid must be 16 lowercase hex"
+    if not isinstance(st["sig"], str) or not SIG_RE.fullmatch(st["sig"]): return "sig must be 86 unpadded base64url characters"
     return None
 
 def main():
