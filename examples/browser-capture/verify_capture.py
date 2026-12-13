@@ -54,7 +54,7 @@ def main():
     parser.add_argument("--ots", type=pathlib.Path, required=True,
                         help="downloaded OpenTimestamps proof")
     parser.add_argument("--statement-verifier", type=pathlib.Path,
-                        default=pathlib.Path(__file__).with_name("verify_statement.py"))
+                        default=pathlib.Path(__file__).resolve().parents[2] / "verifier" / "verify_statement.py")
     args = parser.parse_args()
 
     try:
