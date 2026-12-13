@@ -1,6 +1,6 @@
 import io,json,unittest,urllib.error
 from unittest.mock import patch
-import server
+from soulintime_mcp import server
 class Reply(io.BytesIO):
     code=200
     headers={'X-RateLimit-Reset':'1234','Retry-After':'60'}
