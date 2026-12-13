@@ -96,8 +96,11 @@ def first_at(hash: str, height: StrictInt | None = None) -> dict:
     if first.get('http_status') != 200 or not isinstance(body, dict):
         return {**first, 'citable': False, 'citation': None, 'citation_reason': 'No public first returned'}
     check = verify(h)
-    same = (isinstance(check.get('body'), dict) and body.get('slug') == check['body'].get('slug')
-        and body.get('blockHeight') == check['body'].get('blockHeight') and body.get('status') == 'confirmed')
+    same = (isinstance(check.get('body'), dict)
+        and (body.get('hash') or body.get('sha256Hash')) == h
+        and body.get('slug') == check['body'].get('slug')
+        and body.get('blockHeight') == check['body'].get('blockHeight')
+        and body.get('status') == 'confirmed')
     decision = citation(check, h, height)
     if not same:
         decision = {'citable': False, 'citation': None, 'citation_reason': 'first_at and v1Verify disagree; refuse'}
