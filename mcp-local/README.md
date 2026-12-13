@@ -46,6 +46,6 @@ Height is not a truth claim. Tip is never this file’s height. API availability
 .venv/bin/python test_http.py
 .venv/bin/python test_protocol.py
 ```
-`test_protocol.py` runs real official SDK client → stdio subprocess server → initialize/tools/list/tools/call. All stamp calls are fixture-mocked, with unexpected requests rejected. It ends with ONE LIVE GET verify probe for Door, writes door_probe.json, and never does a live POST. Do not count that as M1. `test_http.py` mocks transport and checks bounded body, fixed origin, timeout, 429 body/reset preservation, one request and redirects. Actual output included.
+`test_protocol.py` runs the official SDK client → stdio subprocess server → initialize/tools/list/tools/call. All upstream HTTP calls are fixture-mocked by default, unexpected requests are rejected, and no live request is made. The optional read-only Door GET probe runs only when `SOULINTIME_LIVE_PROBE=1`; it never calls stamp or creates a receipt. Do not count it as M1. `test_http.py` mocks transport and checks bounded body, fixed origin, timeout, 429 body/reset preservation, one request and redirects.
 
 Receipt issues: https://github.com/SoulinTime/soulintime-client/issues (include the slug and the hash).
