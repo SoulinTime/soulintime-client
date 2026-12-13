@@ -54,3 +54,25 @@ Before integrating this into the main SoulInTime website/app:
 - [ ] Downloaded media hashes to the value in the manifest.
 - [ ] Re-hashing the exact downloaded manifest reproduces the request hash.
 - [ ] The eventual signed statement and OTS proof verify offline.
+
+## Offline verification
+
+The browser demo's downloaded receipt response is not the final signed statement. After the receipt becomes anchored, retrieve the signed statement and OpenTimestamps proof for the **manifest hash** using the existing SoulInTime verification/proof endpoints. Save these alongside the exact downloaded manifest and media file.
+
+From this directory, run:
+
+```sh
+python3 verify_capture.py soulintime-capture-manifest.json capture.jpg \
+  --statement statement.json --ots proof.ots
+```
+
+Use the actual media filename (for video, for example, `capture.webm`). The script:
+1. Hashes the retained media and compares it with `manifest.media.sha256`.
+2. Hashes the exact manifest bytes and passes that digest to the existing `verifier/verify_statement.py`.
+3. Checks the signed statement, published signing key, statement hash, OpenTimestamps digest, and proof commitment using the existing verifier.
+
+The existing verifier prints the `ots verify` command for checking the Bitcoin inclusion proof. This is an integrity and timestamp verification, not proof of the truth of the manifest's capture claims.
+
+Keep the manifest byte-for-byte unchanged. Reformatting JSON, changing whitespace, or editing a field changes the manifest hash. If you need to correct metadata, create a new version and timestamp it as a new event; do not overwrite the earlier evidence.
+
+The API's initial create response is not the signed statement. Follow the returned receipt/status, then retrieve the statement and proof only when the API reports the hash as anchored. Respect the existing API's duplicate and rate-limit behavior.
