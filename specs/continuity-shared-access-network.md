@@ -320,3 +320,27 @@ Open decisions OD-13, OD-14, and OD-16 remain open unless separately decided by 
 ## 16. Immediate next step
 
 The highest-value next action is a read-only audit of the deployed SoulInTime/Base44 frontend and backend, followed by a gap map against Stages 0 and 1. The browser capture reference PR is not the live frontend. The public client repository does not contain the deployed Base44 UI, so no honest frontend modification can be claimed from that repository alone.
+
+
+## 17. European legal and trust-service interoperability
+
+The European opportunity is real, but the distinction between an ordinary electronic timestamp and a qualified electronic timestamp is critical.
+
+Under eIDAS Article 41, an electronic timestamp cannot be denied legal effect or admissibility solely because it is electronic or non-qualified. A **qualified** electronic timestamp receives a presumption across EU Member States as to the accuracy of the date/time and integrity of the data to which it is bound. Article 42 sets requirements including an accurate UTC-linked time source and an advanced electronic signature or seal from a qualified trust service provider. The European Commission explains that qualified timestamps are provided by qualified trust service providers listed in national Trusted Lists.
+
+SoulInTime's Bitcoin/OpenTimestamps proof should not be marketed as an eIDAS-qualified electronic timestamp or as automatically carrying the qualified presumption. Its value is different: independent, portable verification that exact bytes existed by a Bitcoin block. Legal effect and evidential weight remain matters for the applicable rules and decision-maker.
+
+A sensible EU pathway is interoperability, not pretending to be a QTSP:
+- Preserve SoulInTime's independent Bitcoin proof as an additional evidence layer.
+- Explore integration or partnership with an existing qualified trust service provider for workflows that require a qualified electronic timestamp.
+- Bind the same exact document hash or canonical evidence envelope to both proofs, making the distinct claims and issuers explicit.
+- For delivery/receipt workflows, separately assess qualified electronic registered delivery services; a timestamp alone does not prove an identified addressee received a message.
+- Build a portable evidence bundle that contains the original file or authorized reference, SoulInTime proof, any QTSP statement, identity/signature evidence, delivery evidence, and validation instructions.
+- Have EU counsel and the relevant QTSP assess the intended workflow and jurisdictions before making legal or compliance claims.
+
+This is a potential partnership and enterprise distribution route, not a current SoulInTime certification or a claim of court acceptance in any particular case.
+
+Primary sources:
+- European Commission, eSignature FAQ: https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/880312429/eSignature+FAQ
+- Regulation (EU) No 910/2014 (consolidated text), Articles 41 and 42: https://eur-lex.europa.eu/eli/reg/2014/910
+- European Commission, trust services FAQ: https://digital-strategy.ec.europa.eu/en/faqs/questions-answers-trust-services-under-european-digital-identity-regulation
