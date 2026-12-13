@@ -106,5 +106,10 @@ def first_at(hash: str, height: StrictInt | None = None) -> dict:
         decision = {'citable': False, 'citation': None, 'citation_reason': 'first_at and v1Verify disagree; refuse'}
     return {**first, 'verification': check, **decision}
 
-if __name__ == '__main__':
+def main():
+    """Run the local stdio MCP server."""
     mcp.run(transport='stdio')
+
+
+if __name__ == '__main__':
+    main()
