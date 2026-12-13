@@ -1,7 +1,7 @@
 import asyncio,json,os,sys,unittest
 from pathlib import Path
 from mcp import Client,StdioServerParameters
-import server
+from soulintime_mcp import server
 ROOT=Path(__file__).parent
 H=server.DOOR
 CONF={'hash':H,'status':'confirmed','proofFile':'https://soulintime.com/proof.ots','blockHeight':965906,'slug':'door'}
