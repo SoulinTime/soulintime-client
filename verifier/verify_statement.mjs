@@ -20,7 +20,7 @@ function shape(st){
  if(st.status==='confirmed'&& (typeof st.ots_sha256!=='string'||!HEX.test(st.ots_sha256)))return 'confirmed needs ots_sha256';
  if(st.status==='refused'&&(st.ots_sha256!==null||!['not_found','not_confirmed'].includes(st.reason)))return 'bad refusal';
  if(!['confirmed','refused'].includes(st.status))return 'status must be confirmed or refused (pending is never a statement)';
- if(typeof st.issued_at!=='string'||!/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$/.test(st.issued_at))return 'bad issued_at format';
+ if(typeof st.issued_at!=='string'||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(st.issued_at))return 'bad issued_at format';
  const issued=new Date(st.issued_at);
  if(!Number.isFinite(issued.getTime())||issued.toISOString().replace('.000Z','Z')!==st.issued_at)return 'invalid UTC issued_at';
  if(typeof st.issuer!=='string'||!st.issuer.trim())return 'issuer must be a non-empty string';
