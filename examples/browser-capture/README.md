@@ -1,0 +1,56 @@
+# Browser camera capture reference
+
+This is an opt-in reference implementation for capturing a photo or short video through a browser, building a local evidence manifest, and submitting only the manifest SHA-256 to SoulInTime.
+
+## Run
+
+Serve this directory over HTTPS or localhost. Open `index.html` in a modern browser, enable the camera, and grant permission. Geolocation is optional and requested only after the user presses the location button.
+
+## Flow
+
+1. The browser captures a still image from the camera preview or records a video with MediaRecorder.
+2. The media stays on the user's device. The browser calculates its SHA-256 locally.
+3. An optional geolocation observation and capture-session context are placed in a versioned JSON manifest. Coordinates are included only after explicit user action.
+4. The manifest references the original media hash. The browser hashes the manifest locally.
+5. Only the manifest hash and a source label are submitted to `POST /functions/apiV1Receipts`.
+6. The user downloads the original media, manifest, and receipt response separately.
+
+The manifest is the timestamped commitment that binds the media hash to the accompanying capture metadata. A verifier can hash the retained media, compare it with `manifest.media.sha256`, hash the exact manifest bytes, and verify the resulting SoulInTime statement and OpenTimestamps proof.
+
+## Important boundaries
+
+- This demo does not upload media or GPS coordinates to SoulInTime.
+- The client-reported capture time, browser identity, camera settings, and GPS are assertions, not trusted hardware attestations.
+- The browser may be compromised; the camera feed may be synthetic; device clocks and GPS can be spoofed. The timestamp establishes that the submitted manifest bytes existed by the confirmed Bitcoin block, not that every claim inside the manifest is true.
+- The photo is a canvas capture of the browser preview and may not preserve camera-original EXIF metadata. This is a deliberate, visible limitation of this simple reference.
+- The API initially returns a receipt, not necessarily a confirmed Bitcoin statement. Follow the API's returned status and verify later. Never describe a pending receipt as anchored.
+- The free create path is rate-limited (documented as one fresh hash per network per hour). Production usage must respect current API limits and pricing. Do not retry blindly or create duplicate receipts.
+- This static reference does not implement account management, secure retention, encrypted media storage, chain-of-custody signatures, device attestation, consent management for third parties, or production legal workflows.
+
+## Production direction
+
+Before integrating this into the main SoulInTime website/app:
+
+- Confirm the deployed API's CORS behavior and exact response schema for browser-origin requests.
+- Add explicit user confirmation of the manifest before stamping.
+- Canonicalize and version the manifest format; do not silently change v0.1 field meanings.
+- Add offline verification tooling that checks both the media hash and the signed SoulInTime statement / OTS proof.
+- Support private location by default, redaction, and a separate public-safe manifest.
+- Add optional trusted device keys and hardware-backed attestation where supported, without making them prerequisites for basic capture.
+- Add video chunking / periodic sequence commitments for long recordings, with explicit gap reporting.
+- Add a privacy-preserving capture session identifier and signed event sequence if the user opts in.
+- Add retention and deletion controls for any optional hosted media. Timestamped hashes cannot be deleted from Bitcoin.
+- Keep the existing SoulInTime statement and OpenTimestamps protocols as the timestamp authority. This feature is a capture client, not a new timestamping system.
+
+## Manual test checklist
+
+- [ ] HTTPS / localhost camera permission works and denial is handled.
+- [ ] Photo capture produces a downloadable original media file and stable SHA-256.
+- [ ] Video recording starts, stops, and produces a downloadable WebM.
+- [ ] Location is never requested until explicitly selected.
+- [ ] Coordinates appear only in the local manifest and are not sent in the API request.
+- [ ] Network request contains the manifest hash, not media bytes or coordinates.
+- [ ] API pending, confirmed, duplicate, rate-limited, offline, and malformed responses are shown without falsely claiming confirmation.
+- [ ] Downloaded media hashes to the value in the manifest.
+- [ ] Re-hashing the exact downloaded manifest reproduces the request hash.
+- [ ] The eventual signed statement and OTS proof verify offline.
