@@ -9,7 +9,7 @@ description = "Local read-only verification and explicit hash-stamping MCP adapt
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = ["mcp==2.3.0"]
-license = { text = "MIT" }
+license = "MIT"
 authors = [{ name = "SoulInTime" }]
 
 [project.scripts]
