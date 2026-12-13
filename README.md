@@ -77,7 +77,7 @@ Last line `RESULT: all checks passed`, exit 0; any changed byte, height or signa
 
 ## Code and examples
 
-createStatement in [Python](examples/create_statement.py) and [JS](examples/create_statement.mjs), a [git hook](examples/git-hook-post-commit.sh), a [GitHub Action example](examples/github-action/release-statement.yml) (not enabled, not published as an Action) and two sketches: [examples/README.md](examples/README.md). Changes: [CHANGELOG.md](CHANGELOG.md). CI: [offline verifier and MCP protocol validation](.github/workflows/verify.yml). Problems with a statement: [open an issue](https://github.com/SoulinTime/soulintime-client/issues/new?template=statement-problem.md) (support is issues-only).
+createStatement in [Python](examples/create_statement.py) and [JS](examples/create_statement.mjs), a [git hook](examples/git-hook-post-commit.sh), a [GitHub Action example](examples/github-action/release-statement.yml) (not enabled, not published as an Action) and two sketches: [examples/README.md](examples/README.md). Changes: [CHANGELOG.md](CHANGELOG.md). CI: [offline verifier, MCP protocol and repository Agent Card validation](.github/workflows/verify.yml). Problems with a statement: [open an issue](https://github.com/SoulinTime/soulintime-client/issues/new?template=statement-problem.md) (support is issues-only).
 
 
 Bitcoin is the clock. We date bytes to it. AI can change the file. It cannot change the block.
