@@ -20,14 +20,14 @@ class PureEd25519VerificationTests(unittest.TestCase):
         self.assertTrue(_pure_verify(public, b"", signature))
 
     def test_identity_public_key_forgery_is_rejected(self):
-        identity = b"\\x01" + bytes(31)
+        identity = b"\x01" + bytes(31)
         forged = identity + bytes(32)  # R = identity, S = 0
         self.assertFalse(_pure_verify(identity, b"any message", forged))
 
     def test_order_two_public_key_forgery_is_rejected(self):
         # Edwards point (x=0, y=-1 mod p), encoded little-endian.
         order_two = (2**255 - 20).to_bytes(32, "little")
-        forged = b"\\x01" + bytes(31) + bytes(32)
+        forged = b"\x01" + bytes(31) + bytes(32)
         self.assertFalse(_pure_verify(order_two, b"any message", forged))
 
 
