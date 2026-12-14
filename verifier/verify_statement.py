@@ -63,13 +63,21 @@ def _decode(b):
     if x == 0 and (b[31] >> 7): raise ValueError("bad point")
     return (x, y, 1, x * y % _p)
 def _pure_verify(pub, msg, sig):
-    if len(sig) != 64: return False
+    if len(pub) != 32 or len(sig) != 64: return False
     try: A = _decode(pub); R = _decode(sig[:32])
     except ValueError: return False
+
+    # Reject small-order/non-prime-order public keys before checking the
+    # signature. The cofactored equation alone accepts the identity public
+    # key with identity R and S=0 for every message.
+    zero = (0, 1, 1, 0)
+    if _eq(_mul(8, A), zero) or not _eq(_mul(_L, A), zero): return False
+    if not _eq(_mul(_L, R), zero): return False
+
     S = int.from_bytes(sig[32:], "little")
     if S >= _L: return False
     h = int.from_bytes(hashlib.sha512(sig[:32] + pub + msg).digest(), "little") % _L
-    return _eq(_mul(8 * S, _ext(_B)), _add(_mul(8, R), _mul(8 * h, A)))
+    return _eq(_mul(S, _ext(_B)), _add(R, _mul(h, A)))
 
 def ed25519_verify(pub, msg, sig):
     try:
