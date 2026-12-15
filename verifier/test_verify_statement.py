@@ -5,7 +5,7 @@ Run from the repository root:
 """
 import unittest
 
-from verifier.verify_statement import _pure_verify
+from verifier.verify_statement import _pure_verify, _decode, _add, _ext, _B, _inv, _p
 
 
 class PureEd25519VerificationTests(unittest.TestCase):
@@ -29,6 +29,19 @@ class PureEd25519VerificationTests(unittest.TestCase):
         order_two = (2**255 - 20).to_bytes(32, "little")
         forged = b"\x01" + bytes(31) + bytes(32)
         self.assertFalse(_pure_verify(order_two, b"any message", forged))
+
+    def test_mixed_order_public_key_is_rejected(self):
+        # Add an order-two torsion point to the prime-order base point.
+        # The result is neither small-order nor in the prime-order subgroup.
+        order_two = (2**255 - 20).to_bytes(32, "little")
+        torsion = _decode(order_two)
+        mixed = _add(_ext(_B), torsion)
+        z = _inv(mixed[2])
+        x = mixed[0] * z % _p
+        y = mixed[1] * z % _p
+        mixed_order_public = (y | ((x & 1) << 255)).to_bytes(32, "little")
+        forged = b"\\x01" + bytes(31) + bytes(32)
+        self.assertFalse(_pure_verify(mixed_order_public, b"mixed-order forgery", forged))
 
 
 if __name__ == "__main__":
