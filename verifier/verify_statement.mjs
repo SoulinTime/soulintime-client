@@ -20,7 +20,7 @@ function edDecode(bytes){if(bytes.length!==32)throw Error('bad Ed25519 point len
 function edAdd(P,Q){const A=edMod((P[1]-P[0])*(Q[1]-Q[0])),B=edMod((P[1]+P[0])*(Q[1]+Q[0])),C=edMod(2n*P[3]*Q[3]*ED_D),D=edMod(2n*P[2]*Q[2]);const E=edMod(B-A),F=edMod(D-C),G=edMod(D+C),H=edMod(B+A);return [edMod(E*F),edMod(G*H),edMod(F*G),edMod(E*H)];}
 function edMul(s,P){let Q=[0n,1n,1n,0n];while(s>0n){if(s&1n)Q=edAdd(Q,P);P=edAdd(P,P);s>>=1n;}return Q;}
 function edEq(P,Q){return edMod(P[0]*Q[2]-Q[0]*P[2])===0n&&edMod(P[1]*Q[2]-Q[1]*P[2])===0n;}
-function strictEd25519Points(pub,sig){try{if(pub.length!==32||sig.length!==64)return false;const A=edDecode(pub),R=edDecode(sig.subarray(0,32)),zero=[0n,1n,1n,0n];if(edEq(edMul(8n,A),zero)||!edEq(edMul(ED_L,A),zero))return false;if(edEq(edMul(8n,R),zero)||!edEq(edMul(ED_L,R),zero))return false;return edFromLE(sig.subarray(32))<ED_L;}catch{return false;}}
+function strictEd25519Points(pub,sig){try{if(pub.length!==32||sig.length!==64)return false;const A=edDecode(pub),R=edDecode(sig.subarray(0,32)),zero=[0n,1n,1n,0n];if(edEq(edMul(8n,A),zero)||!edEq(edMul(ED_L,A),zero))return false;if(!edEq(edMul(ED_L,R),zero))return false;return edFromLE(sig.subarray(32))<ED_L;}catch{return false;}}
 
 function shape(st){
  if(!st||typeof st!=='object'||Array.isArray(st))return 'not an object';

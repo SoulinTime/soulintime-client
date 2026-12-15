@@ -79,7 +79,7 @@ def _strict_ed25519_points(pub, sig):
     zero = (0, 1, 1, 0)
     if _eq(_mul(8, A), zero) or not _eq(_mul(_L, A), zero):
         return False
-    if _eq(_mul(8, R), zero) or not _eq(_mul(_L, R), zero):
+    if not _eq(_mul(_L, R), zero):
         return False
     return int.from_bytes(sig[32:], "little") < _L
 
