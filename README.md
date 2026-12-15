@@ -32,6 +32,10 @@ Built for AI platforms that need a receipt their user can keep. One page: https:
 
 Above 1 receipt per hour: hash your items into a Merkle tree on your side and create one receipt for the root (keep each item path). There is no batch endpoint. Verify is free forever. Create is free for light use and paid at volume.
 
+## Local MCP adapter
+
+For a local stdio connection to Claude Desktop or another MCP host, see [mcp-local](mcp-local/README.md). The package preview can be installed from the repository branch and exposes `stamp` (explicit write), `verify` and `first_at` tools. It makes no network request at startup or during tool listing. The separate hosted Streamable HTTP endpoint is documented in the Agent Card; live availability must be checked independently.
+
 ## Signed statement (request this)
 
 A statement is a signed JSON object: these exact bytes were confirmed at Bitcoin block N. Cite only a confirmed statement. Pending is not a statement.
@@ -77,7 +81,7 @@ Last line `RESULT: all checks passed`, exit 0; any changed byte, height or signa
 
 ## Code and examples
 
-createStatement in [Python](examples/create_statement.py) and [JS](examples/create_statement.mjs), a [git hook](examples/git-hook-post-commit.sh), a [GitHub Action example](examples/github-action/release-statement.yml) (not enabled, not published as an Action) and two sketches: [examples/README.md](examples/README.md). Changes: [CHANGELOG.md](CHANGELOG.md). Problems with a statement: [open an issue](https://github.com/SoulinTime/soulintime-client/issues/new?template=statement-problem.md) (support is issues-only).
+createStatement in [Python](examples/create_statement.py) and [JS](examples/create_statement.mjs), a [git hook](examples/git-hook-post-commit.sh), a [GitHub Action example](examples/github-action/release-statement.yml) (not enabled, not published as an Action) and two sketches: [examples/README.md](examples/README.md). Changes: [CHANGELOG.md](CHANGELOG.md). CI: [offline verifier, MCP protocol and repository Agent Card validation](.github/workflows/verify.yml). Problems with a statement: [open an issue](https://github.com/SoulinTime/soulintime-client/issues/new?template=statement-problem.md) (support is issues-only).
 
 
 Bitcoin is the clock. We date bytes to it. AI can change the file. It cannot change the block.

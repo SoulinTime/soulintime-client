@@ -1,6 +1,6 @@
 # Agent card
 
-This is the single source for the SoulInTime agent contract. README, AGENT_TEST.md, every llms.txt copy, agents.json (`agent_card.lines`), the OpenAPI `v1Verify` description, the MCP `verify` description, the top of https://soulintime.com/developers and the top of https://soulintime.com/for-agents copy the block between the markers. Drift from this block is a bug; a daily check (`card_sync`) compares every surface with it and restores it. No prices live here.
+This is the single source for the SoulInTime agent contract. README, AGENT_TEST.md, every llms.txt copy, agents.json (`agent_card.lines`), the OpenAPI `v1Verify` description, the MCP `verify` description, the top of https://soulintime.com/developers and the top of https://soulintime.com/for-agents copy the block between the markers. Drift from this block is a bug; a repository CI compares the three local copies; hosted `llms.txt`, `agents.json`, OpenAPI descriptions and website pages require a separate live check and are not verified by this repository script. No prices live here.
 
 <!-- CARD:BEGIN v1 -->
 ```text

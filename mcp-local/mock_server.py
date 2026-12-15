@@ -1,6 +1,6 @@
 """Test-only subprocess. Network is forbidden; ordered fixture responses replace HTTP."""
 import json, os
-import server
+from soulintime_mcp import server
 fixtures=json.loads(os.environ['MOCK_RESPONSES'])
 def mocked(path,payload=None):
     assert fixtures, 'unexpected network call'
