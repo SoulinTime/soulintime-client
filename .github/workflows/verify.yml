@@ -9,6 +9,7 @@ on:
       - "mcp-local/**"
       - ".github/workflows/verify.yml"
       - "SPEC-statement-v0.1.md"
+      - "examples/browser-capture/**"
   pull_request:
     paths:
       - "verifier/**"
@@ -60,8 +61,10 @@ jobs:
         run: python3 -m unittest discover -s mcp-local -p "test_http.py" -v
       - name: Test official MCP client protocol with mocked upstream
         run: python3 mcp-local/test_protocol.py
+      - name: Test local browser-capture manifest verifier
+        run: python3 -m unittest discover -s examples/browser-capture -p "test_*.py" -v
       - name: Compile Python sources
-        run: python3 -m compileall -q verifier mcp-local
+        run: python3 -m compileall -q verifier mcp-local examples/browser-capture
 
   live-read-only-probe:
     name: Optional read-only live verification probe
