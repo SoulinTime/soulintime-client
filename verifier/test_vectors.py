@@ -43,13 +43,14 @@ def _encode_point(point):
     return (y | ((x & 1) << 255)).to_bytes(32, "little")
 
 
-def _sign_test_message(seed, message):
+def _sign_test_message(seed, message, public_override=None):
     digest = hashlib.sha512(seed).digest()
     scalar = int.from_bytes(digest[:32], "little")
     scalar &= (1 << 254) - 8
     scalar |= 1 << 254
     prefix = digest[32:]
-    public = _encode_point(py_verifier._mul(scalar, py_verifier._ext(py_verifier._B)))
+    base_public = _encode_point(py_verifier._mul(scalar, py_verifier._ext(py_verifier._B)))
+    public = public_override if public_override is not None else base_public
     r = int.from_bytes(hashlib.sha512(prefix + message).digest(), "little") % py_verifier._L
     encoded_r = _encode_point(py_verifier._mul(r, py_verifier._ext(py_verifier._B)))
     challenge = int.from_bytes(hashlib.sha512(encoded_r + public + message).digest(), "little") % py_verifier._L
@@ -112,7 +113,7 @@ class OfflineVerifierTests(unittest.TestCase):
 
     def test_identity_and_order_two_public_keys_are_rejected_by_both_runtimes(self):
         original = json.loads((VECTORS / "valid.statement.json").read_text(encoding="utf-8"))
-        identity_r = b"\\x01" + bytes(31)
+        identity_r = b"\x01" + bytes(31)
         forged = identity_r + bytes(32)  # R = identity, S = 0
         public_keys = {
             "identity": identity_r,
@@ -132,9 +133,13 @@ class OfflineVerifierTests(unittest.TestCase):
         torsion = py_verifier._decode(order_two)
         mixed = py_verifier._add(py_verifier._ext(py_verifier._B), torsion)
         mixed_public = _encode_point(mixed)
-        identity_r = b"\\x01" + bytes(31)
+        body = {key: value for key, value in original.items() if key != "sig"}
+        body["kid"] = hashlib.sha256(mixed_public).hexdigest()[:16]
+        message = py_verifier.jcs(body).encode("utf-8")
+        seed = bytes.fromhex("9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60")
+        public, signature = _sign_test_message(seed, message, public_override=mixed_public)
         with tempfile.TemporaryDirectory() as directory:
-            statement_path, key_path, _ = _write_custom_statement(directory, original, mixed_public, identity_r + bytes(32))
+            statement_path, key_path, _ = _write_custom_statement(directory, original, public, signature)
             for runtime in RUNTIMES:
                 with self.subTest(runtime=runtime[0]):
                     result = run_verifier(runtime, statement_path, key_path)
