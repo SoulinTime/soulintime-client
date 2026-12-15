@@ -40,7 +40,7 @@ class PureEd25519VerificationTests(unittest.TestCase):
         x = mixed[0] * z % _p
         y = mixed[1] * z % _p
         mixed_order_public = (y | ((x & 1) << 255)).to_bytes(32, "little")
-        forged = b"\\x01" + bytes(31) + bytes(32)
+        forged = b"\x01" + bytes(31) + bytes(32)
         self.assertFalse(_pure_verify(mixed_order_public, b"mixed-order forgery", forged))
 
 
