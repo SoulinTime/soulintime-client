@@ -67,16 +67,37 @@ def _decode(b):
     if (x & 1) != (b[31] >> 7): x = _p - x
     if x == 0 and (b[31] >> 7): raise ValueError("bad point")
     return (x, y, 1, x * y % _p)
+def _strict_ed25519_points(pub, sig):
+    """Reject non-canonical, small-order and mixed-order A/R points and non-canonical S."""
+    if len(pub) != 32 or len(sig) != 64:
+        return False
+    try:
+        A = _decode(pub)
+        R = _decode(sig[:32])
+    except ValueError:
+        return False
+    zero = (0, 1, 1, 0)
+    if _eq(_mul(8, A), zero) or not _eq(_mul(_L, A), zero):
+        return False
+    if _eq(_mul(8, R), zero) or not _eq(_mul(_L, R), zero):
+        return False
+    return int.from_bytes(sig[32:], "little") < _L
+
+
 def _pure_verify(pub, msg, sig):
-    if len(sig) != 64: return False
-    try: A = _decode(pub); R = _decode(sig[:32])
-    except ValueError: return False
+    if not _strict_ed25519_points(pub, sig):
+        return False
+    A = _decode(pub)
+    R = _decode(sig[:32])
     S = int.from_bytes(sig[32:], "little")
-    if S >= _L: return False
     h = int.from_bytes(hashlib.sha512(sig[:32] + pub + msg).digest(), "little") % _L
-    return _eq(_mul(8 * S, _ext(_B)), _add(_mul(8, R), _mul(8 * h, A)))
+    # Strict RFC 8032 equation after enforcing prime-order, non-identity A and R.
+    return _eq(_mul(S, _ext(_B)), _add(R, _mul(h, A)))
 
 def ed25519_verify(pub, msg, sig):
+    # Enforce strict point/scalar checks before any optional crypto backend.
+    if not _strict_ed25519_points(pub, sig):
+        return False
     try:
         from nacl.signing import VerifyKey  # optional: pip install pynacl
         VerifyKey(pub).verify(msg, sig); return True
