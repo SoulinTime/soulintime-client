@@ -54,7 +54,7 @@ const pk=keys[st.kid];res(!!pk,'key id '+st.kid+' is an available key');
 if(pk){const raw=b64u(pk);res(createHash('sha256').update(raw).digest('hex').slice(0,16)===st.kid,'kid = first 16 hex of sha256(public key)');
  const signature=b64u(st.sig);
  const strictOk=strictEd25519Points(raw,signature);
- res(strictOk,'Ed25519 A/R are canonical non-small prime-order points and S < L');
+ res(strictOk,'Ed25519 A is non-small; A/R are canonical prime-subgroup points; S < L');
  if(strictOk){const {sig,...body}=st;const key=await webcrypto.subtle.importKey('raw',raw,{name:'Ed25519'},false,['verify']);
  res(await webcrypto.subtle.verify({name:'Ed25519'},key,signature,new TextEncoder().encode(jcs(body))),'Ed25519 signature over JCS(all fields but sig)');}}
 if(opt('--ots')){const ob=readFileSync(opt('--ots'));if(st.status==='confirmed')res(createHash('sha256').update(ob).digest('hex')===st.ots_sha256,'sha256(.ots) = ots_sha256');res(ob.length>=65&&ob.subarray(33,65).toString('hex')===st.sha256,'.ots commits to statement sha256');}

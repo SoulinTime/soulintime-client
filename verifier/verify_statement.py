@@ -68,7 +68,7 @@ def _decode(b):
     if x == 0 and (b[31] >> 7): raise ValueError("bad point")
     return (x, y, 1, x * y % _p)
 def _strict_ed25519_points(pub, sig):
-    """Reject non-canonical, small-order and mixed-order A/R points and non-canonical S."""
+    """Reject non-canonical points, small-order A, mixed-order A/R and non-canonical S."""
     if len(pub) != 32 or len(sig) != 64:
         return False
     try:
@@ -91,7 +91,7 @@ def _pure_verify(pub, msg, sig):
     R = _decode(sig[:32])
     S = int.from_bytes(sig[32:], "little")
     h = int.from_bytes(hashlib.sha512(sig[:32] + pub + msg).digest(), "little") % _L
-    # Strict RFC 8032 equation after enforcing prime-order, non-identity A and R.
+    # Strict RFC 8032 equation after enforcing prime-order A/R subgroup membership.
     return _eq(_mul(S, _ext(_B)), _add(R, _mul(h, A)))
 
 def ed25519_verify(pub, msg, sig):
