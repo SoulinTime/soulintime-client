@@ -1,0 +1,67 @@
+name: Capability, need, or collaboration
+description: Share something you offer, something you need, or something we might create together. Do not include confidential information.
+title: "[Exchange] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for opening a door to a possible connection.
+        This is a public GitHub issue. Do not include secrets, credentials, private customer data, sensitive personal information, private repository URLs, or confidential commercial terms.
+        This is exploratory, not a promise of customers, revenue, integration, or a commercial relationship. We will ask before making an introduction or sharing your information with another participant.
+  - type: dropdown
+    id: entry_type
+    attributes:
+      label: What are you bringing?
+      options:
+        - I have a product, software project, API, plugin, agent, or capability to offer
+        - I have a problem or need and am looking for a solution, supplier, or service
+        - I see a collaboration or combination that could create something new
+        - I can connect people, distribution, skills, resources, or customers
+    validations:
+      required: true
+  - type: input
+    id: project_or_business
+    attributes:
+      label: Project, product, or organization name (optional)
+  - type: input
+    id: public_url
+    attributes:
+      label: Public GitHub repository or product URL (optional)
+      placeholder: https://github.com/owner/repository
+  - type: textarea
+    id: description
+    attributes:
+      label: What exists or what outcome are you looking for?
+      description: Explain in ordinary language. Partial answers are welcome.
+    validations:
+      required: true
+  - type: textarea
+    id: audience
+    attributes:
+      label: Who might benefit or use this?
+  - type: textarea
+    id: desired_connection
+    attributes:
+      label: What kind of connection would be useful?
+      description: Direct use, paying customers, suppliers, integration, distribution, co-creation, or technical review.
+  - type: dropdown
+    id: permission
+    attributes:
+      label: What may we do with this public submission?
+      options:
+        - Discuss this submission in this public issue only
+        - Analyze public links and suggest possible opportunities
+        - I am not sure yet; ask before any further step
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: Confirmations
+      options:
+        - label: I understand this issue is public and may be indexed or copied.
+          required: true
+        - label: I have not included secrets, confidential data, or information I lack permission to share.
+          required: true
+        - label: I understand introductions, disclosure, commercial proposals, and execution require separate permission.
+          required: true

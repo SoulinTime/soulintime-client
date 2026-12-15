@@ -323,3 +323,8 @@ Permanent test object: Door at 965906. Public sealed example: moment-ao91b5a0@97
 ## License
 
 [MIT](LICENSE)
+
+
+## Share a capability or use case
+
+Have an agent, API, plugin, product, service or software project that could help someone? Or are you looking for a capability, supplier, integration or collaboration? [Open a public capability / need / collaboration submission](https://github.com/SoulinTime/soulintime-client/issues/new?template=capability-or-use-case.yml). Please do not include secrets or confidential information. A submission does not authorize introductions, disclosure, negotiation or commercial action.
