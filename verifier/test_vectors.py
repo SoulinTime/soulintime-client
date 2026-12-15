@@ -102,6 +102,11 @@ class OfflineVerifierTests(unittest.TestCase):
         original = json.loads((VECTORS / "valid.statement.json").read_text(encoding="utf-8"))
         seed = bytes.fromhex("9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60")
         body = {key: value for key, value in original.items() if key != "sig"}
+        public = _encode_point(py_verifier._mul(
+            (int.from_bytes(hashlib.sha512(seed).digest()[:32], "little") & ((1 << 254) - 8)) | (1 << 254),
+            py_verifier._ext(py_verifier._B),
+        ))
+        body["kid"] = hashlib.sha256(public).hexdigest()[:16]
         public, signature = _sign_test_message(seed, py_verifier.jcs(body).encode("utf-8"))
         self.assertEqual(public.hex(), "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a")
         with tempfile.TemporaryDirectory() as directory:
@@ -149,6 +154,11 @@ class OfflineVerifierTests(unittest.TestCase):
         original = json.loads((VECTORS / "valid.statement.json").read_text(encoding="utf-8"))
         seed = bytes.fromhex("9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60")
         body = {key: value for key, value in original.items() if key != "sig"}
+        public = _encode_point(py_verifier._mul(
+            (int.from_bytes(hashlib.sha512(seed).digest()[:32], "little") & ((1 << 254) - 8)) | (1 << 254),
+            py_verifier._ext(py_verifier._B),
+        ))
+        body["kid"] = hashlib.sha256(public).hexdigest()[:16]
         public, valid_signature = _sign_test_message(seed, py_verifier.jcs(body).encode("utf-8"))
         R = py_verifier._decode(valid_signature[:32])
         torsion = py_verifier._decode((2**255 - 20).to_bytes(32, "little"))
