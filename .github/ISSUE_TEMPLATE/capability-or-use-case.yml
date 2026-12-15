@@ -1,7 +1,6 @@
 name: Capability, need, or collaboration
 description: Share something you offer, something you need, or something we might create together. Do not include confidential information.
 title: "[Exchange] "
-labels: ["exchange-intake"]
 body:
   - type: markdown
     attributes:
