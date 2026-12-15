@@ -10,9 +10,9 @@ Serve this directory over HTTPS or localhost. Open `index.html` in a modern brow
 
 1. The browser captures a still image from the camera preview or records a video with MediaRecorder.
 2. The media stays on the user's device. The browser calculates its SHA-256 locally.
-3. An optional geolocation observation and capture-session context are placed in a versioned JSON manifest. Coordinates are included only after explicit user action.
+3. An optional geolocation observation and capture-session context are placed in a versioned JSON manifest. Coordinates are included only after explicit user action. Browser/device context is off by default and is included only if the user opts in.
 4. The manifest references the original media hash. The browser hashes the manifest locally.
-5. Only the manifest hash and a source label are submitted to `POST /functions/apiV1Receipts`.
+5. After a second confirmation, only the manifest hash and a source label are submitted to `POST /functions/apiV1Receipts`. The original media and manifest contents are not uploaded. The request has a 15-second timeout; a timeout is treated as an unknown outcome, never as proof that no receipt was created.
 6. The user downloads the original media, manifest, and receipt response separately.
 
 The manifest is the timestamped commitment that binds the media hash to the accompanying capture metadata. A verifier can hash the retained media, compare it with `manifest.media.sha256`, hash the exact manifest bytes, and verify the resulting SoulInTime statement and OpenTimestamps proof.

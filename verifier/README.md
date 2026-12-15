@@ -35,3 +35,14 @@ Release hashes: [RELEASE.md](RELEASE.md). The verifier needs only the statement,
 ## If soulintime.com disappears (tested 23 Nov 2026)
 
 With soulintime.com blocked on the test machine (`/etc/hosts`, every request failed), both verifiers checked the Door (block 965906), the Bitcoin whitepaper abstract (975352) and the signing-key fingerprint (977076) from saved files: `RESULT: all checks passed`, exit 0, with `--hash` and `--ots`. `ots --no-bitcoin verify -d <sha256> <file>.ots` printed each block's merkle root, and all three matched a public block explorer. What you need saved: the statement JSON, the `.ots`, and the file (or its SHA-256). The signing key is built into both verifiers and in [../keys/](../keys/).
+
+
+## Automated conformance tests
+
+Run both Python and Node verifier vectors from the repository root:
+
+```sh
+python3 verifier/test_vectors.py
+```
+
+The tests require the valid statement and signed refusal to verify, and the tampered and wrong-key statements to fail. They also check malformed timestamps, issuer, key ID, signature, unsafe block height and unknown fields. GitHub Actions runs these offline tests and the MCP adapter's mocked protocol/HTTP tests on pull requests and pushes. The optional live read-only GET probe is a separate manual workflow input; it never creates a receipt.
