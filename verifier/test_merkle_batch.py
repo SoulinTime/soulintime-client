@@ -56,11 +56,15 @@ class MerkleBatchTests(unittest.TestCase):
             self.assertTrue(verify_inclusion(leaf, path, manifest["root_sha256"]))
 
     def test_odd_leaf_duplicate_last_rule_is_verified(self):
-        manifest = build_manifest(selection())
+        data = selection()
+        data["records"].append({"record_id": "record:d", "record_version": "v1", "sequence": 15, "sha256": digest("d")})
+        manifest = build_manifest(data)
+        self.assertEqual(manifest["leaf_count"], 5)
         last = manifest["records"][-1]
         leaf = {"type": "record", **last}
         proof = manifest["proofs"][-1]
-        self.assertTrue(verify_inclusion(leaf, {key: proof[key] for key in ("leaf_index", "leaf_count", "siblings")}, manifest["root_sha256"]))
+        path = {key: proof[key] for key in ("leaf_index", "leaf_count", "siblings")}
+        self.assertTrue(verify_inclusion(leaf, path, manifest["root_sha256"]))
         changed = copy.deepcopy(proof)
         changed["siblings"][-1]["sha256"] = "0" * 64
         self.assertFalse(verify_inclusion(leaf, {key: changed[key] for key in ("leaf_index", "leaf_count", "siblings")}, manifest["root_sha256"]))
@@ -111,6 +115,32 @@ class MerkleBatchTests(unittest.TestCase):
         bad_sequence["records"][0]["sequence"] = True
         with self.assertRaisesRegex(ValueError, "safe integer"):
             build_manifest(bad_sequence)
+
+
+    def test_one_record_batch_has_two_provable_leaves(self):
+        data = selection()
+        data["records"] = [data["records"][0]]
+        manifest = build_manifest(data)
+        self.assertEqual(manifest["leaf_count"], 2)
+        self.assertTrue(verify_manifest(manifest)[0])
+
+    def test_source_watermark_cannot_follow_batch_creation(self):
+        data = selection()
+        data["metadata"] = dict(data["metadata"], source_watermark="2026-12-17T00:00:00Z")
+        with self.assertRaisesRegex(ValueError, "must not follow created_at"):
+            build_manifest(data)
+
+    def test_proof_shape_and_direction_are_strict(self):
+        manifest = build_manifest(selection())
+        proof = copy.deepcopy(manifest["proofs"][1])
+        leaf = {"type": "record", **manifest["records"][0]}
+        path = {key: proof[key] for key in ("leaf_index", "leaf_count", "siblings")}
+        self.assertTrue(verify_inclusion(leaf, path, manifest["root_sha256"]))
+        path["siblings"][0]["side"] = "left"
+        self.assertFalse(verify_inclusion(leaf, path, manifest["root_sha256"]))
+        path["siblings"][0]["side"] = "right"
+        path["extra"] = True
+        self.assertFalse(verify_inclusion(leaf, path, manifest["root_sha256"]))
 
     def test_empty_or_oversized_batch_is_rejected(self):
         empty = selection()
