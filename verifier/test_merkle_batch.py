@@ -39,7 +39,7 @@ class MerkleBatchTests(unittest.TestCase):
     def test_metadata_is_committed_into_root(self):
         first = build_manifest(selection())
         changed = selection()
-        changed["metadata"] = dict(changed["metadata"], source_watermark="2026-12-16T12:01:00Z")
+        changed["metadata"] = dict(changed["metadata"], source_watermark="2026-12-16T11:58:00Z")
         self.assertNotEqual(first["root_sha256"], build_manifest(changed)["root_sha256"])
 
     def test_sequence_gaps_are_explicit_and_committed(self):
@@ -136,9 +136,9 @@ class MerkleBatchTests(unittest.TestCase):
         leaf = {"type": "record", **manifest["records"][0]}
         path = {key: proof[key] for key in ("leaf_index", "leaf_count", "siblings")}
         self.assertTrue(verify_inclusion(leaf, path, manifest["root_sha256"]))
-        path["siblings"][0]["side"] = "left"
-        self.assertFalse(verify_inclusion(leaf, path, manifest["root_sha256"]))
         path["siblings"][0]["side"] = "right"
+        self.assertFalse(verify_inclusion(leaf, path, manifest["root_sha256"]))
+        path["siblings"][0]["side"] = "left"
         path["extra"] = True
         self.assertFalse(verify_inclusion(leaf, path, manifest["root_sha256"]))
 
