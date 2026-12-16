@@ -33,7 +33,7 @@ def _valid_time(value, field):
     if not isinstance(value, str) or not UTC_RE.fullmatch(value):
         raise ValueError(field + " must be UTC ISO-8601 with whole seconds and Z")
     try:
-        datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ")
+        return datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ")
     except ValueError:
         raise ValueError(field + " is not a valid UTC timestamp") from None
 
@@ -113,8 +113,10 @@ def build_manifest(selection):
     _positive_integer(metadata["sequence_end"], "sequence_end")
     if metadata["sequence_start"] > metadata["sequence_end"]:
         raise ValueError("sequence_start must not exceed sequence_end")
-    _valid_time(metadata["created_at"], "created_at")
-    _valid_time(metadata["source_watermark"], "source_watermark")
+    created_at = _valid_time(metadata["created_at"], "created_at")
+    source_watermark = _valid_time(metadata["source_watermark"], "source_watermark")
+    if source_watermark > created_at:
+        raise ValueError("source_watermark must not follow created_at")
 
     records = selection["records"]
     if not isinstance(records, list) or not 1 <= len(records) <= MAX_RECORDS:
@@ -185,7 +187,8 @@ def verify_inclusion(leaf, proof, expected_root):
     index, width, siblings = proof["leaf_index"], proof["leaf_count"], proof["siblings"]
     if (not isinstance(index, int) or isinstance(index, bool)
             or not isinstance(width, int) or isinstance(width, bool)
-            or width < 1 or not 0 <= index < width or not isinstance(siblings, list)):
+            or width < 1 or width > MAX_RECORDS + 1
+            or not 0 <= index < width or not isinstance(siblings, list)):
         return False
     expected_depth = 0
     remaining = width
@@ -194,7 +197,10 @@ def verify_inclusion(leaf, proof, expected_root):
         remaining = (remaining + 1) // 2
     if len(siblings) != expected_depth:
         return False
-    current = _leaf_hash(leaf)
+    try:
+        current = _leaf_hash(leaf)
+    except (TypeError, ValueError):
+        return False
     for sibling in siblings:
         if not isinstance(sibling, dict) or set(sibling) != {"side", "sha256"}:
             return False
