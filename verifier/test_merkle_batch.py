@@ -149,5 +149,98 @@ class MerkleBatchTests(unittest.TestCase):
             build_manifest(empty)
 
 
+    def test_all_tree_shapes_from_one_through_seventeen_records(self):
+        for count in range(1, 18):
+            with self.subTest(record_count=count):
+                data = selection()
+                data["metadata"] = dict(
+                    data["metadata"],
+                    sequence_start=1,
+                    sequence_end=count,
+                    batch_id="batch:shape:" + str(count),
+                )
+                data["records"] = [
+                    {
+                        "record_id": "record:" + str(index),
+                        "record_version": "v1",
+                        "sequence": index,
+                        "sha256": digest("record-" + str(index)),
+                    }
+                    for index in range(1, count + 1)
+                ]
+                manifest = build_manifest(data)
+                self.assertEqual(manifest["leaf_count"], count + 1)
+                self.assertTrue(verify_manifest(manifest)[0])
+                leaves = [manifest["metadata"]] + [
+                    {"type": "record", **record} for record in manifest["records"]
+                ]
+                for index, leaf in enumerate(leaves):
+                    proof = manifest["proofs"][index]
+                    path = {key: proof[key] for key in ("leaf_index", "leaf_count", "siblings")}
+                    self.assertTrue(verify_inclusion(leaf, path, manifest["root_sha256"]))
+
+    def test_inclusion_proof_rejects_wrong_index_width_and_malformed_sibling(self):
+        manifest = build_manifest(selection())
+        leaf = {"type": "record", **manifest["records"][0]}
+        proof = manifest["proofs"][1]
+        base = {key: proof[key] for key in ("leaf_index", "leaf_count", "siblings")}
+        for mutate in (
+            lambda p: p.update(leaf_index=True),
+            lambda p: p.update(leaf_index=p["leaf_count"]),
+            lambda p: p.update(leaf_count=True),
+            lambda p: p.update(leaf_count=10002),
+            lambda p: p.update(siblings="not-an-array"),
+            lambda p: p["siblings"][0].update(sha256="A" * 64),
+            lambda p: p["siblings"][0].update(side="middle"),
+            lambda p: p["siblings"][0].update(extra=True),
+        ):
+            changed = copy.deepcopy(base)
+            mutate(changed)
+            self.assertFalse(verify_inclusion(leaf, changed, manifest["root_sha256"]))
+
+    def test_opaque_identifiers_reject_unicode_whitespace_and_path_material(self):
+        for invalid in ("naïve", "customer name", "../record", "record/name", " "):
+            with self.subTest(identifier=invalid):
+                data = selection()
+                data["records"][0]["record_id"] = invalid
+                with self.assertRaises(ValueError):
+                    build_manifest(data)
+
+    def test_digest_requires_lowercase_fixed_width_hex(self):
+        for invalid in ("A" * 64, "0" * 63, "g" * 64, None):
+            with self.subTest(digest=invalid):
+                data = selection()
+                data["records"][0]["sha256"] = invalid
+                with self.assertRaisesRegex(ValueError, "64 lowercase hexadecimal"):
+                    build_manifest(data)
+
+    def test_calendar_invalid_timestamps_are_rejected(self):
+        for field, value in (
+            ("created_at", "2026-02-30T12:00:00Z"),
+            ("created_at", "2026-12-16T12:00:00+00:00"),
+            ("source_watermark", "2026-13-01T00:00:00Z"),
+        ):
+            with self.subTest(field=field, value=value):
+                data = selection()
+                data["metadata"] = dict(data["metadata"], **{field: value})
+                with self.assertRaises(ValueError):
+                    build_manifest(data)
+
+    def test_maximum_record_limit_is_enforced_before_tree_construction(self):
+        data = selection()
+        data["metadata"] = dict(data["metadata"], sequence_start=1, sequence_end=10001)
+        data["records"] = [
+            {
+                "record_id": "r:" + str(index),
+                "record_version": "v1",
+                "sequence": index,
+                "sha256": digest("r:" + str(index)),
+            }
+            for index in range(1, 10002)
+        ]
+        with self.assertRaisesRegex(ValueError, "1 to 10000"):
+            build_manifest(data)
+
+
 if __name__ == "__main__":
     unittest.main()
