@@ -242,5 +242,54 @@ class MerkleBatchTests(unittest.TestCase):
             build_manifest(data)
 
 
+    def test_cli_build_and_verify_round_trip(self):
+        import json
+        import subprocess
+        import sys
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "selection.json"
+            manifest = root / "manifest.json"
+            source.write_text(json.dumps(selection()), encoding="utf-8")
+            build = subprocess.run(
+                [sys.executable, str(Path(__file__).with_name("merkle_batch.py")),
+                 "build", str(source), "--output", str(manifest)],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(build.returncode, 0, build.stderr)
+            built = json.loads(manifest.read_text(encoding="utf-8"))
+            self.assertEqual(built["schema"], "sit-merkle-batch/1")
+            verify = subprocess.run(
+                [sys.executable, str(Path(__file__).with_name("merkle_batch.py")),
+                 "verify", str(manifest)],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(verify.returncode, 0, verify.stderr)
+            self.assertIn(built["root_sha256"], verify.stdout)
+
+    def test_cli_rejects_malformed_json_without_traceback(self):
+        import subprocess
+        import sys
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as directory:
+            malformed = Path(directory) / "bad.json"
+            output = Path(directory) / "manifest.json"
+            malformed.write_text("{not-json", encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, str(Path(__file__).with_name("merkle_batch.py")),
+                 "build", str(malformed), "--output", str(output)],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(result.returncode, 1)
+            self.assertNotIn("Traceback", result.stderr)
+            self.assertFalse(output.exists())
+
+
+
 if __name__ == "__main__":
     unittest.main()
