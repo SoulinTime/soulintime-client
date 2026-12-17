@@ -49,6 +49,8 @@ jobs:
           node-version: "24"
       - name: Run Python and Node offline statement vectors
         run: python3 verifier/test_vectors.py
+      - name: Test deterministic offline Merkle batch manifests
+        run: python3 verifier/test_merkle_batch.py
       - name: Check repository Agent Card copies
         run: python3 tools/check_repo_card_sync.py
       - name: Install pinned MCP adapter dependencies
