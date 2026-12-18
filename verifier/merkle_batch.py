@@ -12,6 +12,8 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
+from strict_json import strict_json_loads
+
 SCHEMA = "sit-merkle-batch/1"
 MAX_RECORDS = 10000
 ID_RE = re.compile(r"^[A-Za-z0-9._:-]{1,128}$")
@@ -261,18 +263,18 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         if args.command == "build":
-            selection = json.loads(Path(args.selection).read_text(encoding="utf-8"))
+            selection = strict_json_loads(Path(args.selection).read_text(encoding="utf-8"))
             result = build_manifest(selection)
             Path(args.output).write_text(json.dumps(result, ensure_ascii=False, sort_keys=True, indent=2) + "\n", encoding="utf-8")
             print("Merkle batch compiled offline: root_sha256=" + result["root_sha256"] + " records=" + str(len(result["records"])))
             return 0
-        manifest = json.loads(Path(args.manifest).read_text(encoding="utf-8"))
+        manifest = strict_json_loads(Path(args.manifest).read_text(encoding="utf-8"))
         valid, message = verify_manifest(manifest)
         print(message)
         if valid:
             print("root_sha256=" + manifest["root_sha256"])
         return 0 if valid else 1
-    except (OSError, UnicodeError, json.JSONDecodeError, TypeError, ValueError):
+    except (OSError, UnicodeError, json.JSONDecodeError, TypeError, ValueError, RecursionError):
         print("Merkle batch operation rejected: invalid input or manifest.", file=sys.stderr)
         return 1
 
