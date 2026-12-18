@@ -290,6 +290,50 @@ class MerkleBatchTests(unittest.TestCase):
             self.assertFalse(output.exists())
 
 
+    def test_cli_rejects_duplicate_keys_and_nonstandard_constants(self):
+        import subprocess
+        import sys
+        import tempfile
+        from pathlib import Path
+
+        script = Path(__file__).with_name("merkle_batch.py")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            output = root / "manifest.json"
+            invalid_inputs = (
+                '{"metadata":{"batch_id":"batch:001","batch_id":"batch:evil"}}',
+                '{"metadata":{"sequence_start":NaN},"records":[]}',
+            )
+            for index, payload in enumerate(invalid_inputs):
+                with self.subTest(index=index):
+                    source = root / ("invalid-" + str(index) + ".json")
+                    source.write_text(payload, encoding="utf-8")
+                    result = subprocess.run(
+                        [sys.executable, str(script), "build", str(source), "--output", str(output)],
+                        capture_output=True, text=True, check=False,
+                    )
+                    self.assertEqual(result.returncode, 1)
+                    self.assertIn("invalid input or manifest", result.stderr)
+                    self.assertFalse(output.exists())
+
+    def test_cli_verify_rejects_duplicate_manifest_keys(self):
+        import subprocess
+        import sys
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as directory:
+            manifest = Path(directory) / "manifest.json"
+            manifest.write_text('{"schema":"sit-merkle-batch/1","schema":"other"}', encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, str(Path(__file__).with_name("merkle_batch.py")),
+                 "verify", str(manifest)],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("invalid input or manifest", result.stderr)
+            self.assertNotIn("Traceback", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
