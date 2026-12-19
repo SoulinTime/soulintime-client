@@ -74,3 +74,11 @@ A practical paid engagement could help a platform or AI team select the right ev
 This is a proposed service package, not a claim that provider-specific integrations, enterprise support, compliance certification or customer demand have already been established. Validate one workload, one artifact class and one provider with a design partner before expanding.
 
 See the commercial pilot brief at ../../campaign/cloud-ai-workload-evidence-pilot.md for the proposed buyer, scope and validation criteria.
+
+## Local helper test
+
+Run the network-free contract test:
+
+    bash examples/cloud-ai-workload/test_soulintime_evidence.sh
+
+The test replaces curl with a fixture. It verifies that dry-run makes no request, submit sends the digest rather than file contents, paths with spaces work, and the response is surfaced without claiming confirmation. It never contacts SoulInTime or creates a receipt.
