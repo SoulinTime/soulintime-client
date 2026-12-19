@@ -22,8 +22,11 @@ def _reject_nonstandard_constant(value):
 
 def strict_json_loads(value):
     """Decode RFC-compliant JSON with recursive duplicate-key rejection."""
-    return json.loads(
-        value,
-        object_pairs_hook=_reject_duplicate_keys,
-        parse_constant=_reject_nonstandard_constant,
-    )
+    try:
+        return json.loads(
+            value,
+            object_pairs_hook=_reject_duplicate_keys,
+            parse_constant=_reject_nonstandard_constant,
+        )
+    except RecursionError:
+        raise ValueError("JSON nesting exceeds safe parser limit") from None
