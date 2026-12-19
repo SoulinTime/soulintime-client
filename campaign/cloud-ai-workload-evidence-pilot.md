@@ -32,7 +32,7 @@ The customer keeps its source of truth for artifacts, approvals, deployment and 
 
 This can connect to an existing CI runner without replacing AWS, Azure, Google Cloud, GitHub, a model registry, an artifact store or an approval system.
 
-Provider-neutral shell example: ../examples/cloud-ai-workload/README.md.
+Provider-neutral shell example: ../examples/cloud-ai-workload/README.md. Proposed public copy for the existing agent/developer pathway: cloud-ai-workload-landing-copy.md. The live /for-agents page already addresses AI platforms and includes a model/dataset fingerprinting template; the /for-firms page currently presents itself as a lawyers page. Extend the existing route rather than creating a new site or duplicate product.
 
 ## Pilot acceptance
 
@@ -51,11 +51,15 @@ A passing script test is technical evidence, not customer acceptance. A confirme
 
 Do not invent a price before learning the workload, volume, support burden and buyer's procurement constraints.
 
-Test two separate value components:
-- usage-based receipt creation at the existing published volume/pricing terms;
-- a scoped integration service for pipeline design, implementation, verification handoff and operating documentation.
+The public pricing page currently publishes Starter ($20 for 10 statements / 90 days), Monthly ($49 for 100 statements / 30 days) and Yearly ($399 for 1,500 statements / 365 days). Verification is free forever and the first statement is free. These are the published signed-in statement plans, not proof that automated API calls consume the same balance.
 
-Keep free verification distinct from paid volume creation and any separately priced professional service. Do not promise enterprise SLAs, compliance certification, legal conclusions, provider certification or custom retention until those capabilities and obligations are explicitly established.
+**Critical billing unknown:** the developer card documents a signed-out, rate-limited API create path, while the pricing page describes Google sign-in and statement balances. Before selling API volume, inspect the live endpoint, account binding, Stripe webhook and entitlement checks to establish exactly how an automated customer pays and how API usage is metered. Do not imply that the current account plans automatically cover API workloads.
+
+Test two separate value components:
+- existing published statement plans for the signed-in product, subject to their stated terms;
+- a separately scoped integration service for pipeline design, implementation, verification handoff and operating documentation.
+
+An API-volume plan is a separate hypothesis until the billing path is verified. Do not promise enterprise SLAs, compliance certification, legal conclusions, provider certification or custom retention until those capabilities and obligations are explicitly established.
 
 ## Discovery questions
 
