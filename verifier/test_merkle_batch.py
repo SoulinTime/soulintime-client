@@ -334,6 +334,24 @@ class MerkleBatchTests(unittest.TestCase):
             self.assertIn("invalid input or manifest", result.stderr)
             self.assertNotIn("Traceback", result.stderr)
 
+    def test_cli_rejects_excessively_nested_json_without_traceback(self):
+        import subprocess
+        import sys
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "deep.json"
+            source.write_text("[" * 2000 + "0" + "]" * 2000, encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, str(Path(__file__).with_name("merkle_batch.py")),
+                 "build", str(source), "--output", str(Path(directory) / "out.json")],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("invalid input or manifest", result.stderr)
+            self.assertNotIn("Traceback", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
