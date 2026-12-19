@@ -12,7 +12,7 @@ set -euo pipefail
 API_URL="https://soulintime.com/functions/apiV1Receipts"
 SUBMIT=0
 
-if [[ "\${1:-}" == "--submit" ]]; then
+if [ "$#" -gt 0 ] && [ "$1" = "--submit" ]; then
   SUBMIT=1
   shift
 fi
