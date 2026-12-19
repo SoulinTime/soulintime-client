@@ -28,6 +28,13 @@ def selection():
 
 
 class MerkleBatchTests(unittest.TestCase):
+    def test_root_matches_institution_cross_repository_v1_vector(self):
+        manifest = build_manifest(selection())
+        self.assertEqual(
+            manifest["root_sha256"],
+            "35fd3438453c2828173812f351f7a4b7072dc1ec7a1c04813171ae24ca107f58",
+        )
+
     def test_build_is_deterministic_independent_of_input_order(self):
         first = build_manifest(selection())
         second_selection = selection()
