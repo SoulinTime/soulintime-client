@@ -137,6 +137,13 @@ class MerkleBatchTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "must not follow created_at"):
             build_manifest(data)
 
+    def test_inclusion_verifier_rejects_excessively_nested_leaf_without_traceback(self):
+        leaf = 0
+        for _ in range(2000):
+            leaf = [leaf]
+        proof = {"leaf_index": 0, "leaf_count": 1, "siblings": []}
+        self.assertFalse(verify_inclusion(leaf, proof, "0" * 64))
+
     def test_proof_shape_and_direction_are_strict(self):
         manifest = build_manifest(selection())
         proof = copy.deepcopy(manifest["proofs"][1])
