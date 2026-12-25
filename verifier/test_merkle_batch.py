@@ -143,6 +143,27 @@ class MerkleBatchTests(unittest.TestCase):
             with self.subTest(value=invalid):
                 self.assertFalse(verify_inclusion({"value": invalid}, proof, "0" * 64))
 
+    def test_inclusion_verifier_rejects_values_outside_canonical_subset(self):
+        proof = {"leaf_index": 0, "leaf_count": 1, "siblings": []}
+        invalid_leaves = (
+            {"value": 1.0},
+            {"value": True},
+            {"value": None},
+            {"value": "café"},
+            {1: "non-string-key"},
+            {"value": 2**53},
+        )
+        for leaf in invalid_leaves:
+            with self.subTest(leaf=leaf):
+                self.assertFalse(verify_inclusion(leaf, proof, "0" * 64))
+
+    def test_canonical_subset_accepts_ascii_strings_and_safe_integers(self):
+        from merkle_batch import _canonical
+        self.assertEqual(
+            _canonical({"label": "proof-1", "sequence": 9007199254740991}),
+            b'{"label":"proof-1","sequence":9007199254740991}',
+        )
+
     def test_manifest_verifier_rejects_excessively_nested_unknown_metadata_without_traceback(self):
         manifest = build_manifest(selection())
         nested = 0
