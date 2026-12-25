@@ -11,6 +11,11 @@ on:
       - "SPEC-statement-v0.1.md"
       - "examples/browser-capture/**"
   pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - ready_for_review
     paths:
       - "verifier/**"
       - "mcp-local/**"
