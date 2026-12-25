@@ -28,6 +28,13 @@ def selection():
 
 
 class MerkleBatchTests(unittest.TestCase):
+    def test_root_matches_institution_cross_repository_v1_vector(self):
+        manifest = build_manifest(selection())
+        self.assertEqual(
+            manifest["root_sha256"],
+            "35fd3438453c2828173812f351f7a4b7072dc1ec7a1c04813171ae24ca107f58",
+        )
+
     def test_build_is_deterministic_independent_of_input_order(self):
         first = build_manifest(selection())
         second_selection = selection()
@@ -129,6 +136,50 @@ class MerkleBatchTests(unittest.TestCase):
         data["metadata"] = dict(data["metadata"], source_watermark="2026-12-17T00:00:00Z")
         with self.assertRaisesRegex(ValueError, "must not follow created_at"):
             build_manifest(data)
+
+    def test_inclusion_verifier_rejects_nonstandard_numeric_constants(self):
+        proof = {"leaf_index": 0, "leaf_count": 1, "siblings": []}
+        for invalid in (float("nan"), float("inf"), float("-inf")):
+            with self.subTest(value=invalid):
+                self.assertFalse(verify_inclusion({"value": invalid}, proof, "0" * 64))
+
+    def test_inclusion_verifier_rejects_values_outside_canonical_subset(self):
+        proof = {"leaf_index": 0, "leaf_count": 1, "siblings": []}
+        invalid_leaves = (
+            {"value": 1.0},
+            {"value": True},
+            {"value": None},
+            {"value": "café"},
+            {1: "non-string-key"},
+            {"value": 2**53},
+        )
+        for leaf in invalid_leaves:
+            with self.subTest(leaf=leaf):
+                self.assertFalse(verify_inclusion(leaf, proof, "0" * 64))
+
+    def test_canonical_subset_accepts_ascii_strings_and_safe_integers(self):
+        from merkle_batch import _canonical
+        self.assertEqual(
+            _canonical({"label": "proof-1", "sequence": 9007199254740991}),
+            b'{"label":"proof-1","sequence":9007199254740991}',
+        )
+
+    def test_manifest_verifier_rejects_excessively_nested_unknown_metadata_without_traceback(self):
+        manifest = build_manifest(selection())
+        nested = 0
+        for _ in range(2000):
+            nested = [nested]
+        manifest["metadata"]["unexpected"] = nested
+        valid, message = verify_manifest(manifest)
+        self.assertFalse(valid)
+        self.assertIn("invalid manifest", message)
+
+    def test_inclusion_verifier_rejects_excessively_nested_leaf_without_traceback(self):
+        leaf = 0
+        for _ in range(2000):
+            leaf = [leaf]
+        proof = {"leaf_index": 0, "leaf_count": 1, "siblings": []}
+        self.assertFalse(verify_inclusion(leaf, proof, "0" * 64))
 
     def test_proof_shape_and_direction_are_strict(self):
         manifest = build_manifest(selection())
@@ -289,6 +340,68 @@ class MerkleBatchTests(unittest.TestCase):
             self.assertNotIn("Traceback", result.stderr)
             self.assertFalse(output.exists())
 
+
+    def test_cli_rejects_duplicate_keys_and_nonstandard_constants(self):
+        import subprocess
+        import sys
+        import tempfile
+        from pathlib import Path
+
+        script = Path(__file__).with_name("merkle_batch.py")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            output = root / "manifest.json"
+            invalid_inputs = (
+                '{"metadata":{"batch_id":"batch:001","batch_id":"batch:evil"}}',
+                '{"metadata":{"sequence_start":NaN},"records":[]}',
+            )
+            for index, payload in enumerate(invalid_inputs):
+                with self.subTest(index=index):
+                    source = root / ("invalid-" + str(index) + ".json")
+                    source.write_text(payload, encoding="utf-8")
+                    result = subprocess.run(
+                        [sys.executable, str(script), "build", str(source), "--output", str(output)],
+                        capture_output=True, text=True, check=False,
+                    )
+                    self.assertEqual(result.returncode, 1)
+                    self.assertIn("invalid input or manifest", result.stderr)
+                    self.assertFalse(output.exists())
+
+    def test_cli_verify_rejects_duplicate_manifest_keys(self):
+        import subprocess
+        import sys
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as directory:
+            manifest = Path(directory) / "manifest.json"
+            manifest.write_text('{"schema":"sit-merkle-batch/1","schema":"other"}', encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, str(Path(__file__).with_name("merkle_batch.py")),
+                 "verify", str(manifest)],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("invalid input or manifest", result.stderr)
+            self.assertNotIn("Traceback", result.stderr)
+
+    def test_cli_rejects_excessively_nested_json_without_traceback(self):
+        import subprocess
+        import sys
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "deep.json"
+            source.write_text("[" * 2000 + "0" + "]" * 2000, encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, str(Path(__file__).with_name("merkle_batch.py")),
+                 "build", str(source), "--output", str(Path(directory) / "out.json")],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("invalid input or manifest", result.stderr)
+            self.assertNotIn("Traceback", result.stderr)
 
 
 if __name__ == "__main__":

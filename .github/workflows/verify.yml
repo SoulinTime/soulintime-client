@@ -11,6 +11,11 @@ on:
       - "SPEC-statement-v0.1.md"
       - "examples/browser-capture/**"
   pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - ready_for_review
     paths:
       - "verifier/**"
       - "mcp-local/**"
@@ -34,6 +39,8 @@ concurrency:
 jobs:
   offline:
     name: Offline verifier and MCP contract tests
+    # Draft PRs are work-in-progress, not review gates. Run when ready and on main.
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
