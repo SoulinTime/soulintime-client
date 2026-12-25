@@ -137,6 +137,12 @@ class MerkleBatchTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "must not follow created_at"):
             build_manifest(data)
 
+    def test_inclusion_verifier_rejects_nonstandard_numeric_constants(self):
+        proof = {"leaf_index": 0, "leaf_count": 1, "siblings": []}
+        for invalid in (float("nan"), float("inf"), float("-inf")):
+            with self.subTest(value=invalid):
+                self.assertFalse(verify_inclusion({"value": invalid}, proof, "0" * 64))
+
     def test_manifest_verifier_rejects_excessively_nested_unknown_metadata_without_traceback(self):
         manifest = build_manifest(selection())
         nested = 0
