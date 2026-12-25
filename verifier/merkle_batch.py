@@ -240,7 +240,8 @@ def verify_manifest(manifest):
             if key in metadata
         }
         expected = build_manifest({"metadata": source_metadata, "records": manifest.get("records")})
-    except (KeyError, TypeError, ValueError) as exc:
+    except (KeyError, TypeError, ValueError, RecursionError) as exc:
+        # Untrusted nested manifest values must fail closed at this public API too.
         return False, "invalid manifest: " + str(exc)
     if manifest != expected:
         return False, "manifest, root or inclusion proofs do not match the canonical rebuild"
