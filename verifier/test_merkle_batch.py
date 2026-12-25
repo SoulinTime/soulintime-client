@@ -137,6 +137,16 @@ class MerkleBatchTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "must not follow created_at"):
             build_manifest(data)
 
+    def test_manifest_verifier_rejects_excessively_nested_unknown_metadata_without_traceback(self):
+        manifest = build_manifest(selection())
+        nested = 0
+        for _ in range(2000):
+            nested = [nested]
+        manifest["metadata"]["unexpected"] = nested
+        valid, message = verify_manifest(manifest)
+        self.assertFalse(valid)
+        self.assertIn("invalid manifest", message)
+
     def test_inclusion_verifier_rejects_excessively_nested_leaf_without_traceback(self):
         leaf = 0
         for _ in range(2000):
