@@ -22,8 +22,27 @@ UTC_RE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$")
 
 
 def _canonical(value):
-    # The v1 schema permits only ASCII identifiers, strings, integers, arrays
-    # and objects. This is the RFC 8785-compatible subset used by this format.
+    # Enforce the declared cross-language subset at every public hashing boundary.
+    # Python's JSON encoder accepts values (floats, non-ASCII strings, non-string
+    # keys, booleans and null) that this format deliberately does not standardize.
+    pending = [value]
+    while pending:
+        item = pending.pop()
+        if isinstance(item, dict):
+            for key, child in item.items():
+                if not isinstance(key, str) or not key.isascii():
+                    raise ValueError("canonical object keys must be ASCII strings")
+                pending.append(child)
+        elif isinstance(item, list):
+            pending.extend(item)
+        elif isinstance(item, str):
+            if not item.isascii():
+                raise ValueError("canonical strings must be ASCII")
+        elif isinstance(item, int) and not isinstance(item, bool):
+            if not -(2**53 - 1) <= item <= 2**53 - 1:
+                raise ValueError("canonical integers must be JavaScript safe integers")
+        else:
+            raise ValueError("value is outside the sit-merkle-batch canonical subset")
     return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False).encode("utf-8")
 
 
