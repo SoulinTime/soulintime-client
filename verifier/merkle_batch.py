@@ -240,11 +240,11 @@ def verify_manifest(manifest):
             if key in metadata
         }
         expected = build_manifest({"metadata": source_metadata, "records": manifest.get("records")})
+        if manifest != expected:
+            return False, "manifest, root or inclusion proofs do not match the canonical rebuild"
     except (KeyError, TypeError, ValueError, RecursionError) as exc:
-        # Untrusted nested manifest values must fail closed at this public API too.
+        # Untrusted nested manifest values and comparisons must fail closed.
         return False, "invalid manifest: " + str(exc)
-    if manifest != expected:
-        return False, "manifest, root or inclusion proofs do not match the canonical rebuild"
     leaves = [expected["metadata"]] + [{"type": "record", **item} for item in expected["records"]]
     for index, leaf in enumerate(leaves):
         proof = expected["proofs"][index]
