@@ -169,7 +169,40 @@ Do not create a new blockchain, token, wallet, identity authority, marketplace, 
 
 Do not modify pinned sit-statement/0.1. Do not claim SoulInTime proves truth, identity, authority or beneficiary outcomes. Do not stamp every minor edit separately. Batch suitable records locally and stamp meaningful checkpoints.
 
-## 12. Delivery sequence
+## 12. Interoperability with existing Aleph contracts
+
+The Evolution Record should be a portable envelope and source-linked index, not a replacement for the domain records that already own specific claims. Reuse those records and preserve their independent validation rules.
+
+| Evolution Record concern | Existing Aleph owner to reference | Do not collapse it into |
+|---|---|---|
+| Actor, capability and participation | Capability manifest, authenticated actor/principal evidence, relationship and consent records | A model name, Git author string, key label or capability declaration as proof of identity or authority |
+| Agreed work and terms | Version-bound commitment record, exact `commitment_id`, `terms_version`, `terms_hash`, acceptance criteria and party acceptance statements | A task description or a mutable summary of what parties agreed |
+| Permission | Signed authority grant with subject, audience, purpose, resource, actions, data classes, validity, expiry and revocation references | A signature, role, task claim, repository permission or commitment by itself |
+| Actual execution | Signed execution receipt bound to commitment, exact terms, authority reference, idempotency key and result digest | A Runner HMAC tick receipt, HTTP 200, GitHub job completion or a timestamp |
+| Independent verification | Verification report with distinct verifier, checks, evidence references and explicit passed/failed/unavailable results | The executor's own claim or a verifier label without attributable independence |
+| Beneficiary decision | Signed receiver decision bound to the exact commitment, terms, execution receipt, delivered digest and verification report | A testimonial, internal completion status or the existence of a recipient |
+| Economic realization | Signed settlement events with payer/payee, currency, integer minor units, payment references and refund/reversal/dispute linkage | An invoice, payment intent, internal ledger row, or a timestamped claim that money moved |
+| Time and continuity | Living Record/event references plus separate occurred, observed, recorded, verified and anchored times | Treating Bitcoin block time as event time or treating an anchor as truth |
+
+Relevant existing implementation homes include Institution's `aleph_platform/commitments.py`, `sovereignty.py`, `outcome_evidence.py`, `beneficiary_acceptance.py`, `economic_settlement.py` and statement schemas; Runner's `docs/LIVING-RECORD-AND-EVIDENCE-PROTOCOL-V1.md` and continuity-record schemas.
+
+### Composition rule
+
+The Evolution Record may carry stable IDs, content digests, exact source refs, schema versions, verifier outputs and links to these records. It must not re-issue their authority, rewrite their outcomes, or mark a stage complete merely because a reference string exists. Each owner validates its own record; the Evolution Record reports the result and its limitations.
+
+The end-to-end join remains:
+
+`actor/principal → capability + need → commitment + exact terms → scoped authority → execution receipt → independent verification → beneficiary decision → settlement evidence → outcome → selected continuity/proof references`
+
+A missing, stale, unavailable, revoked or unverified link remains visible as such. The envelope may be complete as a record of uncertainty without claiming that the underlying journey succeeded.
+
+### Specific compatibility boundary
+
+Runner's HMAC-authenticated `tick_accepted` receipt is not the same object as Institution's signed execution receipt. It can corroborate that a configured runner accepted a tick response and bind it to a workflow invocation. It cannot establish that a task was leased, work executed, delivery verified, or a beneficiary accepted anything. Keep both records, if relevant, and link them without substituting one for the other.
+
+This crosswalk is a source-grounded proposal, not a claim that all these contracts are deployed or that a live cross-system join has passed. The referenced repositories and runtime must be inspected at the exact versions used by any implementation.
+
+## 13. Delivery sequence
 
 1. Contract review: terminology, threat model, privacy warnings and schema boundaries.
 2. Portable local prototype: canonical JSON, signatures, verifier, fixtures and downloadable bundle. No live stamp calls in automated tests.
@@ -179,7 +212,7 @@ Do not modify pinned sit-statement/0.1. Do not claim SoulInTime proves truth, id
 6. Timeline and sharing: only after local verification and privacy review; opt-in disclosure.
 7. Independent pilot: one individual, one team and one software-change workflow.
 
-## 13. Success criteria
+## 14. Success criteria
 
 An independent person using only the exported bundle can answer:
 - what exact change is described;
@@ -194,7 +227,7 @@ An independent person using only the exported bundle can answer:
 
 A beautiful timeline without this precision is not sufficient.
 
-## 14. Implementation boundary
+## 15. Implementation boundary
 
 The public repository documents the client, protocol and integration profile. It does not establish that production SoulInTime.com page source or Base44-hosted functions are available here for direct editing. This proposal requests review and a website implementation plan; it does not claim a live website change.
 
