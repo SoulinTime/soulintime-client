@@ -201,7 +201,8 @@ def verify_inclusion(leaf, proof, expected_root):
         return False
     try:
         current = _leaf_hash(leaf)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, RecursionError):
+        # Public verifier entry point: malformed/deep caller-supplied leaves must fail closed.
         return False
     for sibling in siblings:
         if not isinstance(sibling, dict) or set(sibling) != {"side", "sha256"}:
