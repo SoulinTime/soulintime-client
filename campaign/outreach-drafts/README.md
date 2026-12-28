@@ -16,3 +16,5 @@ This public copy uses role labels only. It does not name individual recipients.
 | `03-mcp-maintainer.md` | MCP / agent-framework maintainer | Role placeholder: MCP client or agent-framework maintainer |
 | `04-legal-tech.md` | Legal-tech person | Role placeholder: legal-tech practitioner |
 | `05-document-timestamp-searcher.md` | Document-timestamp searcher | Role placeholder: person asking how to timestamp or prove a document existed |
+
+| `06-ai-platform-engineer.md` | AI platform / MLOps engineer | Role placeholder: team responsible for model artifacts, evaluation reports or release manifests |
