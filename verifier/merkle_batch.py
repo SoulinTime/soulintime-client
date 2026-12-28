@@ -12,6 +12,8 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
+from strict_json import strict_json_loads
+
 SCHEMA = "sit-merkle-batch/1"
 MAX_RECORDS = 10000
 ID_RE = re.compile(r"^[A-Za-z0-9._:-]{1,128}$")
@@ -20,9 +22,28 @@ UTC_RE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$")
 
 
 def _canonical(value):
-    # The v1 schema permits only ASCII identifiers, strings, integers, arrays
-    # and objects. This is the RFC 8785-compatible subset used by this format.
-    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    # Enforce the declared cross-language subset at every public hashing boundary.
+    # Python's JSON encoder accepts values (floats, non-ASCII strings, non-string
+    # keys, booleans and null) that this format deliberately does not standardize.
+    pending = [value]
+    while pending:
+        item = pending.pop()
+        if isinstance(item, dict):
+            for key, child in item.items():
+                if not isinstance(key, str) or not key.isascii():
+                    raise ValueError("canonical object keys must be ASCII strings")
+                pending.append(child)
+        elif isinstance(item, list):
+            pending.extend(item)
+        elif isinstance(item, str):
+            if not item.isascii():
+                raise ValueError("canonical strings must be ASCII")
+        elif isinstance(item, int) and not isinstance(item, bool):
+            if not -(2**53 - 1) <= item <= 2**53 - 1:
+                raise ValueError("canonical integers must be JavaScript safe integers")
+        else:
+            raise ValueError("value is outside the sit-merkle-batch canonical subset")
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False).encode("utf-8")
 
 
 def _digest(data):
@@ -199,7 +220,8 @@ def verify_inclusion(leaf, proof, expected_root):
         return False
     try:
         current = _leaf_hash(leaf)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, RecursionError):
+        # Public verifier entry point: malformed/deep caller-supplied leaves must fail closed.
         return False
     for sibling in siblings:
         if not isinstance(sibling, dict) or set(sibling) != {"side", "sha256"}:
@@ -237,10 +259,11 @@ def verify_manifest(manifest):
             if key in metadata
         }
         expected = build_manifest({"metadata": source_metadata, "records": manifest.get("records")})
-    except (KeyError, TypeError, ValueError) as exc:
+        if manifest != expected:
+            return False, "manifest, root or inclusion proofs do not match the canonical rebuild"
+    except (KeyError, TypeError, ValueError, RecursionError) as exc:
+        # Untrusted nested manifest values and comparisons must fail closed.
         return False, "invalid manifest: " + str(exc)
-    if manifest != expected:
-        return False, "manifest, root or inclusion proofs do not match the canonical rebuild"
     leaves = [expected["metadata"]] + [{"type": "record", **item} for item in expected["records"]]
     for index, leaf in enumerate(leaves):
         proof = expected["proofs"][index]
@@ -261,18 +284,18 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         if args.command == "build":
-            selection = json.loads(Path(args.selection).read_text(encoding="utf-8"))
+            selection = strict_json_loads(Path(args.selection).read_text(encoding="utf-8"))
             result = build_manifest(selection)
             Path(args.output).write_text(json.dumps(result, ensure_ascii=False, sort_keys=True, indent=2) + "\n", encoding="utf-8")
             print("Merkle batch compiled offline: root_sha256=" + result["root_sha256"] + " records=" + str(len(result["records"])))
             return 0
-        manifest = json.loads(Path(args.manifest).read_text(encoding="utf-8"))
+        manifest = strict_json_loads(Path(args.manifest).read_text(encoding="utf-8"))
         valid, message = verify_manifest(manifest)
         print(message)
         if valid:
             print("root_sha256=" + manifest["root_sha256"])
         return 0 if valid else 1
-    except (OSError, UnicodeError, json.JSONDecodeError, TypeError, ValueError):
+    except (OSError, UnicodeError, json.JSONDecodeError, TypeError, ValueError, RecursionError):
         print("Merkle batch operation rejected: invalid input or manifest.", file=sys.stderr)
         return 1
 
